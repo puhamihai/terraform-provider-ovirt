@@ -37,18 +37,18 @@ resource "ovirt_vm" "test" {
 
 - `clone` (Boolean) If true, the VM is cloned from the template instead of linked. As a result, the template can be removed and the VM still exists.
 - `comment` (String) User-provided comment for the VM.
-- `cpu_cores` (Number) Number of CPU cores to allocate to the VM. If set, cpu_threads and cpu_sockets must also be specified.
+- `cpu_cores` (Number) Number of CPU cores to allocate to the VM. If set, cpu_threads and cpu_sockets must also be specified. Changed in place: on a running VM more sockets are hot-plugged, other topology changes take effect after the next restart.
 - `cpu_mode` (String) Sets the CPU mode for the VM. Can be one of: custom, host_model, host_passthrough
-- `cpu_sockets` (Number) Number of CPU sockets to allocate to the VM. If set, cpu_cores and cpu_threads must also be specified.
-- `cpu_threads` (Number) Number of CPU threads to allocate to the VM. If set, cpu_cores and cpu_sockets must also be specified.
+- `cpu_sockets` (Number) Number of CPU sockets to allocate to the VM. If set, cpu_cores and cpu_threads must also be specified. Changed in place: on a running VM more sockets are hot-plugged, other topology changes take effect after the next restart.
+- `cpu_threads` (Number) Number of CPU threads to allocate to the VM. If set, cpu_cores and cpu_sockets must also be specified. Changed in place: on a running VM more sockets are hot-plugged, other topology changes take effect after the next restart.
 - `high_availability` (Boolean) If true, the VM is configured as highly available and is restarted automatically on a different host if its host fails.
 - `high_availability_priority` (Number) Priority (1-100) for the restart queue of highly available VMs. Higher values are restarted first.
 - `huge_pages` (Number) Sets the HugePages setting for the VM. Must be one of: 2048, 1048576
 - `initialization_custom_script` (String) Custom script that passed to VM during initialization.
 - `initialization_hostname` (String) hostname that is set during initialization.
 - `instance_type_id` (String) Defines the VM instance type ID overrides the hardware parameters of the created VM.
-- `maximum_memory` (Number) Maximum memory to assign to the VM in the memory policy in bytes.
-- `memory` (Number) Memory to assign to the VM in bytes.
+- `maximum_memory` (Number) Maximum memory to assign to the VM in the memory policy in bytes. Changed in place: on a running VM the new maximum takes effect after the next restart.
+- `memory` (Number) Memory to assign to the VM in bytes. Changed in place: on a running VM an increase in steps of 256 MiB, up to maximum_memory, is hot-plugged; other changes take effect after the next restart.
 - `memory_ballooning` (Boolean) Turn memory ballooning on or off for the VM.
 - `os_type` (String) Operating system type.
 - `placement_policy_affinity` (String) Affinity for placement policies. Must be one of: migratable, pinned, user_migratable

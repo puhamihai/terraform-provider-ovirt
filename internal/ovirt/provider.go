@@ -107,6 +107,9 @@ type provider struct {
 	// vmHAUpdater overrides how high availability updates reach the engine. It is nil outside of
 	// tests, in which case the raw oVirt SDK connection of client is used.
 	vmHAUpdater vmHighAvailabilityUpdater
+	// vmSizeAPI overrides how CPU and memory updates reach the engine. It is nil outside of tests,
+	// in which case the raw oVirt SDK connection of client is used.
+	vmSizeAPI vmSizeAPI
 }
 
 func (p *provider) getTestHelper() ovirtclient.TestHelper {

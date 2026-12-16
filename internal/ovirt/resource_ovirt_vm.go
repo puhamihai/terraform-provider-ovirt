@@ -69,25 +69,22 @@ var vmSchema = map[string]*schema.Schema{
 	"cpu_cores": {
 		Type:             schema.TypeInt,
 		Optional:         true,
-		ForceNew:         true,
 		RequiredWith:     []string{"cpu_sockets", "cpu_threads"},
-		Description:      "Number of CPU cores to allocate to the VM. If set, cpu_threads and cpu_sockets must also be specified.",
+		Description:      "Number of CPU cores to allocate to the VM. If set, cpu_threads and cpu_sockets must also be specified. Changed in place: on a running VM more sockets are hot-plugged, other topology changes take effect after the next restart.",
 		ValidateDiagFunc: validatePositiveInt,
 	},
 	"cpu_threads": {
 		Type:             schema.TypeInt,
 		Optional:         true,
-		ForceNew:         true,
 		RequiredWith:     []string{"cpu_sockets", "cpu_cores"},
-		Description:      "Number of CPU threads to allocate to the VM. If set, cpu_cores and cpu_sockets must also be specified.",
+		Description:      "Number of CPU threads to allocate to the VM. If set, cpu_cores and cpu_sockets must also be specified. Changed in place: on a running VM more sockets are hot-plugged, other topology changes take effect after the next restart.",
 		ValidateDiagFunc: validatePositiveInt,
 	},
 	"cpu_sockets": {
 		Type:             schema.TypeInt,
 		Optional:         true,
-		ForceNew:         true,
 		RequiredWith:     []string{"cpu_threads", "cpu_cores"},
-		Description:      "Number of CPU sockets to allocate to the VM. If set, cpu_cores and cpu_threads must also be specified.",
+		Description:      "Number of CPU sockets to allocate to the VM. If set, cpu_cores and cpu_threads must also be specified. Changed in place: on a running VM more sockets are hot-plugged, other topology changes take effect after the next restart.",
 		ValidateDiagFunc: validatePositiveInt,
 	},
 	"os_type": {
@@ -174,14 +171,13 @@ var vmSchema = map[string]*schema.Schema{
 	"memory": {
 		Type:             schema.TypeInt,
 		Optional:         true,
-		Description:      "Memory to assign to the VM in bytes.",
+		Description:      "Memory to assign to the VM in bytes. Changed in place: on a running VM an increase in steps of 256 MiB, up to maximum_memory, is hot-plugged; other changes take effect after the next restart.",
 		ValidateDiagFunc: validatePositiveInt,
 	},
 	"maximum_memory": {
 		Type:             schema.TypeInt,
 		Optional:         true,
-		ForceNew:         true,
-		Description:      "Maximum memory to assign to the VM in the memory policy in bytes.",
+		Description:      "Maximum memory to assign to the VM in the memory policy in bytes. Changed in place: on a running VM the new maximum takes effect after the next restart.",
 		ValidateDiagFunc: validatePositiveInt,
 		RequiredWith:     []string{"memory"},
 	},
@@ -868,6 +864,12 @@ func (p *provider) vmUpdate(ctx context.Context, data *schema.ResourceData, _ in
 			},
 		)
 		return diags
+	}
+	if data.HasChanges(vmSizeFields...) {
+		diags = p.applyVMSize(ctx, data, data.Id(), diags)
+		if diags.HasError() {
+			return diags
+		}
 	}
 	if data.HasChanges("high_availability", "high_availability_priority") {
 		diags = p.applyVMHighAvailability(ctx, data, data.Id(), diags)
